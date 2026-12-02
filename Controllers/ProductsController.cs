@@ -27,26 +27,35 @@ namespace InventoryApp.Controllers
         {
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Product product)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-               return View(product);
-            }
-
-            bool skuExists = await _context.Products.AnyAsync(p => p.SKU == product.SKU);
-            if (skuExists)
-            {
-                ModelState.AddModelError("SKU", "A product with this SKU already exists.");
                 return View(product);
             }
-            _context.Products.Add(product);
-            await _context.SaveChangesAsync();
-            return
-                RedirectToAction(nameof(Index));
 
+            bool skuExists = await _context.Products
+                .AnyAsync(p => p.SKU == product.SKU);
+
+            if (skuExists)
+            {
+                ModelState.AddModelError(
+                    "SKU",
+                    "A product with this SKU already exists."
+                );
+
+                return View(product);
+            }
+
+            _context.Products.Add(product);
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
         }
+
     }
 }
